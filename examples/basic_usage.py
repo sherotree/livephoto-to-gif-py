@@ -6,10 +6,11 @@ This script demonstrates common use cases for converting Live Photo videos to GI
 
 from pathlib import Path
 from livephoto_to_gif import (
+    ConversionError,
+    FFmpegNotFoundError,
     LivePhotoToGifConverter,
     convert_to_gif,
     is_live_photo_video,
-    FFmpegNotFoundError,
 )
 
 

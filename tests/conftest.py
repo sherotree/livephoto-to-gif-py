@@ -1,9 +1,6 @@
-"""
-Pytest configuration and shared fixtures for livephoto-to-gif tests.
-"""
+"""Pytest configuration and shared fixtures for livephoto-to-gif tests."""
 
 import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -11,80 +8,35 @@ import pytest
 
 @pytest.fixture(scope="session")
 def fixtures_dir() -> Path:
-    """Return the path to the test fixtures directory."""
+    """Return the path to the committed test fixtures directory."""
     return Path(__file__).parent / "fixtures"
 
 
 @pytest.fixture(scope="session")
-def sample_mov(fixtures_dir: Path, tmp_path_factory) -> Path:
-    """
-    Create a sample MOV video file for testing.
-
-    Generates a 1-second test video using FFmpeg if available.
-    """
-    output_path = tmp_path_factory.mktemp("fixtures") / "test_video.mov"
-
-    if not shutil.which("ffmpeg"):
-        pytest.skip("FFmpeg not available; skipping video generation")
-
-    cmd = [
-        "ffmpeg",
-        "-f",
-        "lavfi",
-        "-i",
-        "color=c=blue:s=320x240:d=1",
-        "-f",
-        "lavfi",
-        "-i",
-        "sine=frequency=1000:duration=1",
-        "-pix_fmt",
-        "yuv420p",
-        "-y",
-        str(output_path),
-    ]
-
-    try:
-        subprocess.run(cmd, check=True, capture_output=True)
-    except subprocess.CalledProcessError as e:
-        pytest.skip(f"Could not generate test video: {e.stderr.decode()}")
-
-    return output_path
+def sample_mov(fixtures_dir: Path) -> Path:
+    """Path to the committed sample .mov fixture."""
+    path = fixtures_dir / "sample.mov"
+    if not path.exists():
+        pytest.skip(f"Missing fixture: {path}")
+    return path
 
 
 @pytest.fixture(scope="session")
-def sample_mp4(fixtures_dir: Path, tmp_path_factory) -> Path:
-    """
-    Create a sample MP4 video file for testing.
+def sample_mp4(fixtures_dir: Path) -> Path:
+    """Path to the committed sample .mp4 fixture."""
+    path = fixtures_dir / "sample.mp4"
+    if not path.exists():
+        pytest.skip(f"Missing fixture: {path}")
+    return path
 
-    Generates a 1-second test video using FFmpeg if available.
-    """
-    output_path = tmp_path_factory.mktemp("fixtures") / "test_video.mp4"
 
-    if not shutil.which("ffmpeg"):
-        pytest.skip("FFmpeg not available; skipping video generation")
-
-    cmd = [
-        "ffmpeg",
-        "-f",
-        "lavfi",
-        "-i",
-        "color=c=red:s=320x240:d=1",
-        "-f",
-        "lavfi",
-        "-i",
-        "sine=frequency=800:duration=1",
-        "-pix_fmt",
-        "yuv420p",
-        "-y",
-        str(output_path),
-    ]
-
-    try:
-        subprocess.run(cmd, check=True, capture_output=True)
-    except subprocess.CalledProcessError as e:
-        pytest.skip(f"Could not generate test video: {e.stderr.decode()}")
-
-    return output_path
+@pytest.fixture(scope="session")
+def sample_livp(fixtures_dir: Path) -> Path:
+    """Path to the committed sample .livp fixture (ZIP with embedded MOV)."""
+    path = fixtures_dir / "sample.livp"
+    if not path.exists():
+        pytest.skip(f"Missing fixture: {path}")
+    return path
 
 
 @pytest.fixture
@@ -97,5 +49,5 @@ def output_dir(tmp_path: Path) -> Path:
 
 @pytest.fixture(scope="session")
 def ffmpeg_available() -> bool:
-    """Check if FFmpeg is available in the system."""
+    """Check if FFmpeg is available in the system PATH."""
     return shutil.which("ffmpeg") is not None

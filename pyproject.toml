@@ -32,6 +32,9 @@ Homepage = "https://github.com/sherotree/livephoto-to-gif-py"
 Repository = "https://github.com/sherotree/livephoto-to-gif-py"
 "Web Tool" = "https://www.uwarp.design/livephoto-to-gif"
 
+[project.scripts]
+livephoto-to-gif = "livephoto_to_gif.cli:main"
+
 [project.optional-dependencies]
 test = [
     "pytest>=7.0.0",
